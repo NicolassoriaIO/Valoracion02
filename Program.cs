@@ -8,6 +8,8 @@ CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 Console.OutputEncoding = System.Text.Encoding.UTF8;
 
 var farmacia = new Farmacia();
+farmacia.RegistrarObservador(new AvisoCompras());
+farmacia.RegistrarObservador(new AvisoRegente());
 farmacia.Vender("Paracetamol 500 mg", 20, new DescuentoNormal());
 farmacia.Vender("Amoxicilina 500 mg", 10, new DescuentoTerceraEdad());
 farmacia.Vender("Paracetamol 500 mg", 8, new DescuentoSeguro());
@@ -30,6 +32,13 @@ class Farmacia
         new Producto { Nombre = "Ibuprofeno 400 mg", Precio = 2.00m, Stock = 40, Minimo = 10 },
     };
 
+    private readonly List<IObservadorStock> observadores = new List<IObservadorStock>();
+
+    public void RegistrarObservador(IObservadorStock observador)
+    {
+        observadores.Add(observador);
+    }
+
     public void Vender(string nombre, int cantidad, IEstrategiaDescuento descuento)
     {
         Producto p = productos.Find(x => x.Nombre == nombre)!;
@@ -41,8 +50,10 @@ class Farmacia
 
         if (p.Stock <= p.Minimo)
         {
-            Console.WriteLine($"  [Compras] Pedir reposición de {nombre}: quedan {p.Stock}");
-            Console.WriteLine($"  [Regente] Stock bajo de {nombre}");
+            foreach (var observador in observadores)
+            {
+                observador.Notificar(p);
+            }
         }
     }
 }
