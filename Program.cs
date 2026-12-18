@@ -8,10 +8,10 @@ CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 Console.OutputEncoding = System.Text.Encoding.UTF8;
 
 var farmacia = new Farmacia();
-farmacia.Vender("Paracetamol 500 mg", 20, "NORMAL");
-farmacia.Vender("Amoxicilina 500 mg", 10, "TERCERA_EDAD");
-farmacia.Vender("Paracetamol 500 mg", 8, "SEGURO");
-farmacia.Vender("Ibuprofeno 400 mg", 5, "EMPLEADO");
+farmacia.Vender("Paracetamol 500 mg", 20, new DescuentoNormal());
+farmacia.Vender("Amoxicilina 500 mg", 10, new DescuentoTerceraEdad());
+farmacia.Vender("Paracetamol 500 mg", 8, new DescuentoSeguro());
+farmacia.Vender("Ibuprofeno 400 mg", 5, new DescuentoEmpleado());
 
 class Producto
 {
@@ -30,33 +30,14 @@ class Farmacia
         new Producto { Nombre = "Ibuprofeno 400 mg", Precio = 2.00m, Stock = 40, Minimo = 10 },
     };
 
-    public void Vender(string nombre, int cantidad, string tipoCliente)
+    public void Vender(string nombre, int cantidad, IEstrategiaDescuento descuento)
     {
         Producto p = productos.Find(x => x.Nombre == nombre)!;
         decimal importe = p.Precio * cantidad;
 
-        decimal descuento = 0;
-        if (tipoCliente == "NORMAL")
-        {
-            descuento = 0;
-        }
-        else if (tipoCliente == "TERCERA_EDAD")
-        {
-            descuento = importe * 0.20m;
-        }
-        else if (tipoCliente == "SEGURO")
-        {
-            descuento = importe * 0.70m;
-            if (descuento > 15) descuento = 15;   // el seguro cubre hasta Bs 15 por venta
-        }
-        else if (tipoCliente == "EMPLEADO")
-        {
-            descuento = importe * 0.10m;
-        }
-
-        decimal total = importe - descuento;
+        decimal total = importe - descuento.CalcularDescuento(importe);
         p.Stock -= cantidad;
-        Console.WriteLine($"Venta: {cantidad} x {nombre} ({tipoCliente}) = Bs {total:0.00}");
+        Console.WriteLine($"Venta: {cantidad} x {nombre} ({descuento.Nombre}) = Bs {total:0.00}");
 
         if (p.Stock <= p.Minimo)
         {
