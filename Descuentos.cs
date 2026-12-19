@@ -33,3 +33,11 @@ public class DescuentoEmpleado : IEstrategiaDescuento
     public string Nombre => "EMPLEADO";
     public decimal CalcularDescuento(decimal importe) => importe * 0.10m;
 }
+
+public class DescuentoConvenio : IEstrategiaDescuento
+{
+
+    public string Nombre => "CONVENIO";
+    public decimal CalcularDescuento(decimal importe) => importe * 0.15m;
+
+}

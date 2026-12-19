@@ -10,10 +10,12 @@ Console.OutputEncoding = System.Text.Encoding.UTF8;
 var farmacia = new Farmacia();
 farmacia.RegistrarObservador(new AvisoCompras());
 farmacia.RegistrarObservador(new AvisoRegente());
+farmacia.RegistrarObservador(new AvisoDuenia());
 farmacia.Vender("Paracetamol 500 mg", 20, new DescuentoNormal());
 farmacia.Vender("Amoxicilina 500 mg", 10, new DescuentoTerceraEdad());
 farmacia.Vender("Paracetamol 500 mg", 8, new DescuentoSeguro());
 farmacia.Vender("Ibuprofeno 400 mg", 5, new DescuentoEmpleado());
+farmacia.Vender("Ibuprofeno 400 mg", 5, new DescuentoConvenio());
 
 class Producto
 {

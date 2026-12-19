@@ -18,3 +18,11 @@ class AvisoRegente : IObservadorStock
         Console.WriteLine($"  [Regente] Stock bajo de {producto.Nombre}");
     }
 }
+
+class AvisoDuenia : IObservadorStock
+{
+    public void Notificar(Producto producto)
+    {
+        Console.WriteLine($"  [Dueña] Stock bajo de {producto.Nombre}: quedan {producto.Stock}");
+    }
+}
